@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VibeFinder UI — mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  MODE: full iOS system. VibeFinder has no brand of its own yet, so Apple's colors and type are
+  used unmodified; rebind --tint here if a brand arrives later.
+
+  WIDTH CLAIM: desktop (~1000px). Streamlit renders as a desktop web page, so the layout follows
+  web conventions (persistent sidebar for settings, a main column for the run) rather than a
+  scaled-up phone. Apple's structure shows up in the type scale, grouped lists, inset hairlines,
+  button hierarchy and the raised-pill segmented control — not in nav/tab bars.
+
+  FIDELITY: this is the target look. Streamlit's built-in widgets will approximate it via its
+  theme and light CSS; exact pixel parity is not a requirement of the spec.
+-->
+<style>
+:root {
+  --label:#000; --label-secondary:rgba(60,60,67,.60); --label-tertiary:rgba(60,60,67,.30);
+  --placeholder-text:rgba(60,60,67,.30);
+  --separator:rgba(60,60,67,.29); --separator-opaque:#C6C6C8;
+  --bg:#FFF; --bg-secondary:#F2F2F7;
+  --bg-grouped:#F2F2F7; --bg-grouped-secondary:#FFF; --bg-grouped-tertiary:#F2F2F7;
+  --fill:rgba(120,120,128,.20); --fill-secondary:rgba(120,120,128,.16);
+  --fill-tertiary:rgba(118,118,128,.12); --fill-quaternary:rgba(116,116,128,.08);
+  --blue:#007AFF; --green:#34C759; --orange:#FF9500; --red:#FF3B30; --gray:#8E8E93;
+  --tint:var(--blue);
+  color-scheme:light;
+
+  --font-ios:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter","Segoe UI",system-ui,sans-serif;
+  --text-large-title:2.125rem; --text-title-2:1.375rem; --text-title-3:1.25rem;
+  --text-headline:1.0625rem; --text-body:1.0625rem; --text-subheadline:.9375rem;
+  --text-footnote:.8125rem; --text-caption-1:.75rem;
+  --track-large-title:-.03em; --track-title:-.025em; --track-body:-.022em; --track-small:-.01em;
+  --ease-default:cubic-bezier(.25,.1,.25,1); --dur-quick:200ms;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --label:#FFF; --label-secondary:rgba(235,235,245,.60); --label-tertiary:rgba(235,235,245,.30);
+    --placeholder-text:rgba(235,235,245,.30);
+    --separator:rgba(84,84,88,.65); --separator-opaque:#38383A;
+    --bg:#000; --bg-secondary:#1C1C1E;
+    --bg-grouped:#000; --bg-grouped-secondary:#1C1C1E; --bg-grouped-tertiary:#2C2C2E;
+    --fill:rgba(120,120,128,.36); --fill-secondary:rgba(120,120,128,.32);
+    --fill-tertiary:rgba(118,118,128,.24); --fill-quaternary:rgba(118,118,128,.18);
+    --blue:#0A84FF; --green:#30D158; --orange:#FF9F0A; --red:#FF453A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"] {
+  --label:#FFF; --label-secondary:rgba(235,235,245,.60); --label-tertiary:rgba(235,235,245,.30);
+  --placeholder-text:rgba(235,235,245,.30);
+  --separator:rgba(84,84,88,.65); --separator-opaque:#38383A;
+  --bg:#000; --bg-secondary:#1C1C1E;
+  --bg-grouped:#000; --bg-grouped-secondary:#1C1C1E; --bg-grouped-tertiary:#2C2C2E;
+  --fill:rgba(120,120,128,.36); --fill-secondary:rgba(120,120,128,.32);
+  --fill-tertiary:rgba(118,118,128,.24); --fill-quaternary:rgba(118,118,128,.18);
+  --blue:#0A84FF; --green:#30D158; --orange:#FF9F0A; --red:#FF453A;
+  color-scheme:dark;
+}
+
+* { box-sizing:border-box; }
+body { margin:0; font-family:var(--font-ios); background:var(--bg-secondary); color:var(--label);
+       font-size:var(--text-body); letter-spacing:var(--track-body); line-height:22px;
+       -webkit-font-smoothing:antialiased; padding:32px 24px 64px; }
+.sheet-title { max-width:1040px; margin:0 auto 8px; font-size:var(--text-large-title); font-weight:700;
+               letter-spacing:var(--track-large-title); line-height:41px; }
+.sheet-sub { max-width:1040px; margin:0 auto 32px; color:var(--label-secondary);
+             font-size:var(--text-subheadline); letter-spacing:var(--track-small); }
+.theme-toggle { font:inherit; }
+
+/* One card per state, stacked: these are desktop frames, not phone cards. */
+.state { max-width:1040px; margin:0 auto 40px; }
+.state-label { font-size:var(--text-footnote); color:var(--label-secondary); margin:0 0 8px 4px;
+               text-transform:uppercase; letter-spacing:.02em; }
+.screen { display:grid; grid-template-columns:280px 1fr; min-height:420px; border-radius:12px;
+          overflow:hidden; box-shadow:0 0 0 .5px var(--separator), 0 12px 32px rgba(0,0,0,.08);
+          background:var(--bg-grouped); }
+
+/* --- Sidebar: settings live here so the main column is only about the run. --- */
+.sidebar { background:var(--bg-grouped); border-right:.5px solid var(--separator); padding:24px 0; }
+.sidebar h2 { margin:0 16px 20px; font-size:var(--text-title-3); font-weight:600; letter-spacing:var(--track-title); line-height:25px; }
+.group { margin:0 0 28px; }
+.group-header { margin:0 0 7px 32px; font-size:var(--text-footnote); color:var(--label-secondary); line-height:18px; text-transform:uppercase; }
+.group-card { background:var(--bg-grouped-secondary); border-radius:10px; margin:0 16px; overflow:hidden; }
+.group-footer { margin:7px 32px 0; font-size:var(--text-footnote); color:var(--label-secondary); line-height:18px; }
+.row { display:flex; align-items:center; gap:8px; min-height:44px; padding:11px 16px; position:relative; }
+.row + .row::before { content:""; position:absolute; top:0; left:16px; right:0; height:.5px; background:var(--separator); }
+.row-label { flex:1; }
+.row-value { color:var(--label-secondary); font-variant-numeric:tabular-nums; }
+.chevron { width:7px; height:7px; flex:none; border-right:2px solid var(--label-tertiary);
+           border-top:2px solid var(--label-tertiary); transform:rotate(45deg); }
+.chevron.down { transform:rotate(135deg); margin-top:-4px; }
+.stepper { display:flex; border-radius:8px; background:var(--fill-tertiary); overflow:hidden; }
+.stepper span { width:40px; height:30px; display:grid; place-items:center; color:var(--label); font-weight:500; }
+.stepper span + span { border-left:.5px solid var(--separator); }
+.switch { width:51px; height:31px; border-radius:999px; background:var(--fill); padding:2px; flex:none; }
+.switch[aria-checked="true"] { background:var(--green); }
+.knob { width:27px; height:27px; border-radius:50%; background:#fff;
+        box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16); }
+.switch[aria-checked="true"] .knob { transform:translateX(20px); }
+.field { flex:1; border:0; background:none; font:inherit; color:var(--label); padding:0; outline:none; }
+.field::placeholder { color:var(--placeholder-text); }
+
+/* --- Main column --- */
+.main { background:var(--bg); padding:28px 32px 32px; }
+.main h1 { margin:0; font-size:var(--text-large-title); font-weight:700; letter-spacing:var(--track-large-title); line-height:41px; }
+.tagline { margin:2px 0 20px; color:var(--label-secondary); font-size:var(--text-subheadline); letter-spacing:var(--track-small); }
+.ask { display:flex; gap:12px; align-items:stretch; margin-bottom:12px; }
+.ask-input { flex:1; display:flex; align-items:center; min-height:50px; padding:0 16px;
+             border-radius:12px; background:var(--fill-tertiary); }
+.btn-filled { border:0; background:var(--tint); color:#fff; border-radius:12px; padding:0 24px; min-height:50px;
+              font:inherit; font-weight:600; letter-spacing:var(--track-body); }
+.btn-filled:active { opacity:.7; transition:opacity var(--dur-quick) var(--ease-default); }
+.btn-filled[disabled] { background:var(--fill); color:var(--label-tertiary); }
+.meta { font-size:var(--text-footnote); color:var(--label-secondary); line-height:18px; margin-bottom:20px; }
+
+/* Banners: tinted, not outlined. A status the user must see sits above the results. */
+.banner { display:flex; gap:12px; padding:12px 16px; border-radius:12px; margin-bottom:16px;
+          font-size:var(--text-subheadline); line-height:20px; letter-spacing:var(--track-small); }
+.banner b { font-weight:600; display:block; margin-bottom:2px; }
+.banner ul { margin:4px 0 0; padding-left:18px; }
+.banner .icon { width:22px; height:22px; flex:none; border-radius:50%; display:grid; place-items:center;
+                color:#fff; font-weight:700; font-size:13px; }
+.banner.warn { background:color-mix(in srgb, var(--orange) 14%, transparent); }
+.banner.warn .icon { background:var(--orange); }
+.banner.info { background:var(--fill-quaternary); }
+.banner.info .icon { background:var(--gray); }
+.banner.stop { background:color-mix(in srgb, var(--red) 12%, transparent); }
+.banner.stop .icon { background:var(--red); }
+
+.section-title { display:flex; align-items:baseline; justify-content:space-between; margin:8px 0 8px; }
+.section-title h3 { margin:0; font-size:var(--text-title-2); font-weight:700; letter-spacing:var(--track-title); line-height:28px; }
+.chip { font-size:var(--text-footnote); font-weight:600; padding:3px 10px; border-radius:999px;
+        background:color-mix(in srgb, var(--green) 16%, transparent); color:var(--green); }
+.chip.mid { background:color-mix(in srgb, var(--orange) 16%, transparent); color:var(--orange); }
+
+/* Playlist as a grouped list: weight, not size, separates title from detail. */
+.list { background:var(--bg-grouped-secondary); border-radius:10px; overflow:hidden;
+        box-shadow:0 0 0 .5px var(--separator); margin-bottom:20px; }
+.track { display:grid; grid-template-columns:28px 1fr auto auto; gap:12px; align-items:center;
+         min-height:60px; padding:9px 16px; position:relative; }
+.track + .track::before { content:""; position:absolute; top:0; left:56px; right:0; height:.5px; background:var(--separator); }
+.track .n { color:var(--label-tertiary); font-variant-numeric:tabular-nums; text-align:right; }
+.t-title { font-weight:600; }
+.t-sub { color:var(--label-secondary); font-size:var(--text-subheadline); letter-spacing:var(--track-small); line-height:20px; }
+.t-num { font-variant-numeric:tabular-nums; text-align:right; font-size:var(--text-subheadline); }
+.t-num small { display:block; color:var(--label-secondary); font-size:var(--text-caption-1); }
+.reasons { grid-column:2 / -1; margin:2px 0 0; padding:0; list-style:none;
+           font-size:var(--text-footnote); color:var(--label-secondary); line-height:18px; }
+.reasons li { font-variant-numeric:tabular-nums; }
+.footnote { font-size:var(--text-footnote); color:var(--label-secondary); margin:-12px 0 20px 4px; }
+
+/* Collapsed sections: disclosure rows in one grouped card. Closed by default. */
+.disclosure .row { cursor:default; }
+.disclosure .count { color:var(--label-secondary); font-size:var(--text-subheadline); }
+.disclosure-body { padding:4px 16px 14px 16px; font-size:var(--text-subheadline); line-height:20px;
+                   letter-spacing:var(--track-small); color:var(--label); }
+.disclosure-body p { margin:0 0 6px; }
+.disclosure-body .muted { color:var(--label-secondary); }
+.kv { display:grid; grid-template-columns:140px 1fr; gap:2px 12px; font-variant-numeric:tabular-nums; }
+.kv span:nth-child(odd) { color:var(--label-secondary); }
+
+.empty { text-align:center; padding:48px 16px; color:var(--label-secondary); }
+.empty .big { font-size:var(--text-title-3); font-weight:600; color:var(--label); margin-bottom:4px; letter-spacing:var(--track-title); }
+.examples { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
+.examples span { background:var(--fill-tertiary); color:var(--tint); padding:6px 12px; border-radius:999px; font-size:var(--text-subheadline); }
+
+.spinner { width:20px; height:20px; border-radius:50%; border:2.5px solid var(--fill); border-top-color:var(--label-secondary);
+           animation:spin .9s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation:none; } }
+.skeleton { height:60px; border-radius:0; background:linear-gradient(90deg,var(--fill-quaternary),var(--fill-tertiary),var(--fill-quaternary)); }
+.skeleton + .skeleton { border-top:.5px solid var(--separator); }
+</style>
+</head>
+<body>
+
+<h1 class="sheet-title">VibeFinder — Streamlit UI</h1>
+<p class="sheet-sub">Every state of the single page, top to bottom. Follows your system light/dark setting.
+  States 1–3 and 5 use real offline output; state 4's songs are illustrative.</p>
+
+<!-- Sidebar groups mirror the CLI's flags: playlist shape (-k, --mode), planner (--offline),
+     and the why-not question (--why-not). -->
+
+<!-- ===================================== 1. EMPTY ===================================== -->
+<section class="state">
+  <p class="state-label">1 · First load — nothing run yet</p>
+  <div class="screen">
+    <aside class="sidebar">
+      <h2>Settings</h2>
+      <div class="group">
+        <p class="group-header">Playlist</p>
+        <div class="group-card">
+          <div class="row"><span class="row-label">Songs</span><span class="row-value">Auto</span>
+            <div class="stepper"><span>−</span><span>+</span></div></div>
+          <div class="row"><span class="row-label">Scoring mode</span><span class="row-value">Auto</span><i class="chevron down"></i></div>
+        </div>
+        <p class="group-footer">"Auto" lets the planner decide, as the CLI does without -k or --mode.</p>
+      </div>
+      <div class="group">
+        <p class="group-header">Planner</p>
+        <div class="group-card">
+          <div class="row"><span class="row-label">Offline only</span>
+            <div class="switch" role="switch" aria-checked="false"><div class="knob"></div></div></div>
+        </div>
+        <p class="group-footer">Use the deterministic planner even if an API key is set.</p>
+      </div>
+      <div class="group">
+        <p class="group-header">Why not…?</p>
+        <div class="group-card">
+          <div class="row"><input class="field" placeholder="Song title (optional)"></div>
+        </div>
+        <p class="group-footer">Name a catalog song to see why it is or isn't on the playlist.</p>
+      </div>
+    </aside>
+    <main class="main">
+      <h1>VibeFinder</h1>
+      <p class="tagline">Describe what you want to hear. Every song comes with its reasons.</p>
+      <div class="ask">
+        <div class="ask-input"><input class="field" placeholder="e.g. something gentle for a rainy sunday morning"></div>
+        <!-- Disabled, not hidden, while the box is empty: the action stays discoverable. -->
+        <button class="btn-filled" disabled>Find songs</button>
+      </div>
+      <div class="empty">
+        <div class="big">No playlist yet</div>
+        Type a request above, or try one of these:
+        <div class="examples"><span>music for the gym</span><span>half an hour of lo-fi to wind down</span><span>something for a long drive</span></div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ===================================== 2. RUNNING =================================== -->
+<section class="state">
+  <p class="state-label">2 · Running — controls locked, skeleton where the playlist will land</p>
+  <div class="screen">
+    <aside class="sidebar" style="opacity:.5">
+      <h2>Settings</h2>
+      <div class="group"><p class="group-header">Playlist</p><div class="group-card">
+        <div class="row"><span class="row-label">Songs</span><span class="row-value">Auto</span></div>
+        <div class="row"><span class="row-label">Scoring mode</span><span class="row-value">Auto</span></div></div></div>
+      <div class="group"><p class="group-header">Planner</p><div class="group-card">
+        <div class="row"><span class="row-label">Offline only</span><div class="switch" aria-checked="false"><div class="knob"></div></div></div></div></div>
+    </aside>
+    <main class="main">
+      <h1>VibeFinder</h1>
+      <p class="tagline">Describe what you want to hear. Every song comes with its reasons.</p>
+      <div class="ask">
+        <div class="ask-input"><input class="field" value="something gentle for a rainy sunday morning"></div>
+        <button class="btn-filled" disabled>Finding…</button>
+      </div>
+      <div class="meta" style="display:flex;gap:10px;align-items:center"><div class="spinner"></div>Planning, retrieving notes and checking the playlist…</div>
+      <div class="list"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+    </main>
+  </div>
+</section>
+
+<!-- ===================================== 3. RESULT ==================================== -->
+<section class="state">
+  <p class="state-label">3 · Result — playlist and reasons up front, the rest collapsed</p>
+  <div class="screen">
+    <aside class="sidebar">
+      <h2>Settings</h2>
+      <div class="group"><p class="group-header">Playlist</p><div class="group-card">
+        <div class="row"><span class="row-label">Songs</span><span class="row-value">Auto</span><div class="stepper"><span>−</span><span>+</span></div></div>
+        <div class="row"><span class="row-label">Scoring mode</span><span class="row-value">Auto</span><i class="chevron down"></i></div></div></div>
+      <div class="group"><p class="group-header">Planner</p><div class="group-card">
+        <div class="row"><span class="row-label">Offline only</span><div class="switch" role="switch" aria-checked="true"><div class="knob"></div></div></div></div></div>
+      <div class="group"><p class="group-header">Why not…?</p><div class="group-card">
+        <div class="row"><input class="field" value="gym"></div></div></div>
+    </aside>
+    <main class="main">
+      <h1>VibeFinder</h1>
+      <p class="tagline">Describe what you want to hear. Every song comes with its reasons.</p>
+      <div class="ask">
+        <div class="ask-input"><input class="field" value="something gentle for a rainy sunday morning"></div>
+        <button class="btn-filled">Find songs</button>
+      </div>
+      <!-- The planner line is kept: the user should always know whether a model was involved. -->
+      <div class="meta">Planner: offline (deterministic planner; forced) · 19 min 20 sec of music</div>
+
+      <div class="section-title"><h3>Playlist</h3><span class="chip">Confidence 0.72 · High</span></div>
+      <!-- Reasons sit under each song instead of in a separate block, so "why" is read with "what". -->
+      <div class="list">
+        <div class="track"><span class="n">1</span>
+          <div><div class="t-title">Library Rain</div><div class="t-sub">Paper Lanterns · lofi · 2:48</div></div>
+          <span class="t-num">6.14<small>score</small></span><span class="t-num">0.72<small>conf</small></span>
+          <ul class="reasons"><li>mood match: chill (+2.50) · shared vibe: nostalgic, rainy (+1.20) · energy 0.35 vs target 0.30 (+0.90) · tempo 72 vs target 78 bpm (+0.85) · acoustic texture (0.86 acousticness) (+0.69)</li></ul></div>
+        <div class="track"><span class="n">2</span>
+          <div><div class="t-title">Spacewalk Thoughts</div><div class="t-sub">Orbit Bloom · ambient · 5:11</div></div>
+          <span class="t-num">4.75<small>score</small></span><span class="t-num">0.56<small>conf</small></span>
+          <ul class="reasons"><li>mood match: chill (+2.50) · energy 0.28 vs target 0.30 (+0.96) · tempo 60 vs target 78 bpm (+0.55) · acoustic texture (0.92 acousticness) (+0.74)</li></ul></div>
+        <div class="track"><span class="n">3</span>
+          <div><div class="t-title">Midnight Coding</div><div class="t-sub">LoRoom · lofi · 2:34</div></div>
+          <span class="t-num">4.68<small>score</small></span><span class="t-num">0.55<small>conf</small></span>
+          <ul class="reasons"><li>mood match: chill (+2.50) · shared vibe: nostalgic (+0.60) · energy 0.42 vs target 0.30 (+0.76) · tempo 78 vs target 78 bpm (+1.00) · acoustic texture (0.71 acousticness) (+0.57) · diversity penalty (−0.75)</li></ul></div>
+        <div class="track"><span class="n">4</span>
+          <div><div class="t-title">Coffee Shop Stories</div><div class="t-sub">Slow Stereo · jazz · 4:28</div></div>
+          <span class="t-num">3.47<small>score</small></span><span class="t-num">0.41<small>conf</small></span>
+          <ul class="reasons"><li>shared vibe: cosy, nostalgic (+1.20) · energy 0.37 vs target 0.30 (+0.86) · tempo 90 vs target 78 bpm (+0.70) · acoustic texture (0.89 acousticness) (+0.71)</li></ul></div>
+        <div class="track"><span class="n">5</span>
+          <div><div class="t-title">Paper Boats</div><div class="t-sub">Wren &amp; Oak · folk · 4:19</div></div>
+          <span class="t-num">3.23<small>score</small></span><span class="t-num">0.38<small>conf</small></span>
+          <ul class="reasons"><li>shared vibe: rainy (+0.60) · energy 0.31 vs target 0.30 (+0.98) · tempo 82 vs target 78 bpm (+0.90) · acoustic texture (0.94 acousticness) (+0.75)</li></ul></div>
+      </div>
+
+      <!-- Everything else the CLI prints, closed by default. Why-not is listed first because it
+           only appears when the user asked a question, so it is the one they came looking for. -->
+      <div class="list disclosure">
+        <div class="row"><span class="row-label t-title">Why not “Gym Hero”?</span><i class="chevron down"></i></div>
+        <div class="disclosure-body">
+          <p><b>Gym Hero</b> <span class="muted">by Max Pulse · score 0.04</span></p>
+          <p class="muted">acoustic texture (0.05 acousticness) (+0.04)</p>
+          <p>Not on the playlist: its score 0.04 is below 3.23, the lowest score on the playlist, which it needed to place.</p>
+        </div>
+        <div class="row"><span class="row-label">Retrieved notes</span><span class="count">2</span><i class="chevron"></i></div>
+        <div class="row"><span class="row-label">Derived profile</span><span class="count">8 fields</span><i class="chevron"></i></div>
+        <div class="row"><span class="row-label">Agent loop</span><span class="count">1 attempt · passed</span><i class="chevron"></i></div>
+        <div class="row"><span class="row-label">Confidence breakdown</span><span class="count">0.72</span><i class="chevron"></i></div>
+        <div class="row"><span class="row-label">Summary</span><i class="chevron"></i></div>
+      </div>
+      <p class="footnote">The “Why not” row is shown open here to illustrate its contents; like the others it starts closed.</p>
+
+      <!-- Second illustration: what an opened section looks like, using the profile. -->
+      <div class="list disclosure">
+        <div class="row"><span class="row-label t-title">Derived profile</span><i class="chevron down"></i></div>
+        <div class="disclosure-body"><div class="kv">
+          <span>arc</span><span>flat</span><span>energy</span><span>0.3</span><span>k</span><span>5</span>
+          <span>likes_acoustic</span><span>True</span><span>mode</span><span>mood_first</span>
+          <span>mood</span><span>chill</span><span>mood_tags</span><span>rainy, nostalgic, cosy</span>
+          <span>tempo_bpm</span><span>78</span></div>
+          <p class="muted" style="margin-top:8px">why: Matched the note 'Rainy days, grey weather and staying in'; which set arc, likes_acoustic, mode, mood_tags, tempo_bpm; and the request itself specified energy, mood.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ============================ 4. UNMET CONSTRAINTS + DEGRADED ======================== -->
+<section class="state">
+  <p class="state-label">4 · Playlist with unresolved checks, after a model call fell back</p>
+  <div class="screen" style="grid-template-columns:1fr">
+    <main class="main">
+      <div class="ask">
+        <div class="ask-input"><input class="field" value="40 minutes of spanish music for a party"></div>
+        <button class="btn-filled">Find songs</button>
+      </div>
+      <div class="meta">Planner: claude (claude-opus-5-5) with offline fallback</div>
+      <!-- Fallback is informational (grey); unmet checks are a warning (orange) and are NOT hidden
+           in the collapsed agent loop, because the playlist on screen doesn't meet the request. -->
+      <div class="banner info"><span class="icon">i</span><div><b>The model call failed, so the offline planner was used.</b>
+        Your credit balance is too low to access the Anthropic API. Confidence reduced by 10%.</div></div>
+      <div class="banner warn"><span class="icon">!</span><div><b>This playlist doesn't fully meet your request.</b>
+        <ul><li>duration_under — 33.1 min of music, asked for ~40 min</li></ul></div></div>
+      <div class="section-title"><h3>Playlist</h3><span class="chip mid">Confidence 0.48 · Medium</span></div>
+      <div class="list">
+        <div class="track"><span class="n">1</span><div><div class="t-title">Verano Perdido</div><div class="t-sub">Luz Caliente · reggaeton · 3:32</div></div><span class="t-num">5.02<small>score</small></span><span class="t-num">0.61<small>conf</small></span></div>
+        <div class="track"><span class="n">2</span><div><div class="t-title">Lagos Two Step</div><div class="t-sub">Ayo Komolafe · afrobeats · 3:58</div></div><span class="t-num">3.10<small>score</small></span><span class="t-num">0.44<small>conf</small></span></div>
+        <div class="track"><span class="n">…</span><div class="t-sub">reasons and remaining songs as in state 3</div></div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ===================================== 5. REFUSED =================================== -->
+<section class="state">
+  <p class="state-label">5 · Refused by a guardrail — no results, the CLI's message verbatim</p>
+  <div class="screen" style="grid-template-columns:1fr;min-height:0">
+    <main class="main">
+      <div class="ask">
+        <div class="ask-input"><input class="field" value="how do I fix my carburettor"></div>
+        <button class="btn-filled">Find songs</button>
+      </div>
+      <div class="banner stop"><span class="icon">×</span><div><b>VibeFinder can't help with this request.</b>
+        This system only builds playlists from its own 22-song catalog, and that request does not look like it is about music or a listening situation.
+        <div class="meta" style="margin:4px 0 0">guardrail: off_domain</div></div></div>
+    </main>
+  </div>
+</section>
+
+</body>
+</html>
