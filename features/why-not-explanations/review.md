@@ -126,7 +126,7 @@ ignored silently with `--json`, `--tool-loop` and on a refused request.
   logic in the CLI module. core.md wants `app.py` to call into modules rather than hold logic.
 - **Fix:** Optionally move `WhyNotOutcome` and the find/explain step into `src/why_not.py` as one
   `why_not(query, result, songs)` function, and keep only rendering in `app.py`.
-- **Decision:** — _(pending)_
+- **Decision:** Declined — The code is thin glue, already delegates to `find_song`/`explain`, and moving it adds churn for little gain.
 
 ## Tests
 
