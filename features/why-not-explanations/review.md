@@ -83,7 +83,7 @@ ignored silently with `--json`, `--tool-loop` and on a refused request.
   is greater than `needed` (the lowest raw pick score) and its artist or genre is on the
   playlist. Alternatively, keep the existing top-`k` test and add this condition with `or`.
   Compute `needed` once, before the diversity branch.
-- **Decision:** — _(pending)_
+- **Decision:** Accepted — addressed in "Address B1: diversity-displaced songs misreported as lower_score"
 
 ## Suggestions
 

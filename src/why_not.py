@@ -88,14 +88,16 @@ def explain(result: PlaylistResult, song: Dict, songs: List[Dict]) -> WhyNot:
             return out
 
     k = len(result.picks)
+    # Lowest raw pick score: a song above it only lost because the diversity penalty reordered picks.
+    needed = min((score_song(prefs, p, mode=mode)[0] for p, _, _ in result.picks), default=None)
     if result.attempts and result.attempts[-1].get("diversify") and k:
         pool = [s for s in songs if int(s["id"]) not in result.exclusions]
         top = recommend_songs(prefs, pool, k=k, mode=mode, diversify=False)
-        if any(int(s["id"]) == song_id for s, _, _ in top):
-            if any(p["artist"].lower() == song["artist"].lower() for p, _, _ in result.picks):
-                rule, name = "artist", song["artist"]
-            else:
-                rule, name = "genre", song["genre"]
+        artist_on = any(p["artist"].lower() == song["artist"].lower() for p, _, _ in result.picks)
+        genre_on = any(p["genre"].lower() == song["genre"].lower() for p, _, _ in result.picks)
+        in_top = any(int(s["id"]) == song_id for s, _, _ in top)
+        if in_top or (score > needed and (artist_on or genre_on)):
+            rule, name = ("artist", song["artist"]) if artist_on else ("genre", song["genre"])
             out.cause = "diversity"
             out.detail = (
                 f"it scored high enough, but the diversity rule ({rule}) kept it out because "
@@ -107,7 +109,6 @@ def explain(result: PlaylistResult, song: Dict, songs: List[Dict]) -> WhyNot:
     if not result.picks:
         out.detail = "no song qualified for the playlist."
     else:
-        needed = min(score_song(prefs, p, mode=mode)[0] for p, _, _ in result.picks)
         out.detail = (
             f"its score {score:.2f} is below the {needed:.2f} the lowest-scoring pick needed."
         )
