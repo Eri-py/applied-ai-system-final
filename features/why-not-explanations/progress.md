@@ -7,14 +7,14 @@
 - Notes: 287 passed. Tests stub check_playlist since no stock request triggers an exclusion.
 
 ## Task 2 — `src/why_not.py`: matching and cause analysis
-- Status: in progress
+- Status: completed
 - Started: 2026-12-01 14:07:44
-- Completed: —
-- Notes: —
+- Completed: 2026-12-01 14:08:56
+- Notes: 304 passed (17 new in tests/test_why_not.py).
 
 ## Task 3 — `--why-not` CLI flag and WHY NOT section
-- Status: not started
-- Started: —
+- Status: in progress
+- Started: 2026-12-01 14:08:56
 - Completed: —
 - Notes: —
 

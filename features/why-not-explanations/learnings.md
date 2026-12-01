@@ -5,3 +5,11 @@
 - Task 1: No stock offline request triggers a critic exclusion (probed 9 requests), so tests
   stub `src.agent.check_playlist` via monkeypatch to return one `energy_outlier` Failure.
   `PlaylistResult.exclusions` is `{song_id: code}`, filtered to ids still in `state.excluded`.
+
+- Task 2: `explain` never mutates the result; `WhyNot` is a plain dataclass so two calls compare equal.
+  Real catalog fixtures that work for the lofi/chill/0.4 profile at k=3: undiversified top-3 is
+  Midnight Coding, Library Rain, Focus Flow (two LoRoom songs), so Focus Flow gives the `artist`
+  diversity rule and Midnight Coding with no LoRoom pick gives the `genre` rule. Iron Lungs is a
+  clean `lower_score` / `energy_window` song. `detail` ends with a period; app.py should print it after
+  "not on the playlist: " without adding one. `critic_repair` detail names the exclusion code, or the
+  earlier attempt number plus its `repairs` list.
