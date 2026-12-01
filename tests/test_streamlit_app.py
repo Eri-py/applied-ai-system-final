@@ -58,8 +58,8 @@ def test_playlist_matches_the_cli(capsys):
     assert "Planner:" in at.caption[0].value
     rows = [m.value for m in at.markdown if re.match(r"\*\*\d+\. ", m.value)]
     assert len(rows) == len(expected)
-    for row, song in zip(rows, expected):
-        assert f"**{rows.index(row) + 1}. {song['title']}**" in row
+    for i, (row, song) in enumerate(zip(rows, expected), start=1):
+        assert f"**{i}. {song['title']}**" in row
         assert f"score {song['score']:.2f}" in row
 
 

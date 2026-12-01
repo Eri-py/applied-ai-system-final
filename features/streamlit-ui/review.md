@@ -138,7 +138,7 @@ That is expected, because the plan ran on the spec branch. Nothing is out of sco
   quadratic. `enumerate` states the intent directly.
 - **Fix:** Use `for i, (row, song) in enumerate(zip(rows, expected), start=1):` and assert
   `f"**{i}. {song['title']}**" in row`.
-- **Decision:** — _(pending)_
+- **Decision:** Accepted — addressed in "Address N3: use enumerate in the parity test"
 
 #### N4 — The mode test does not check `at.exception`
 
