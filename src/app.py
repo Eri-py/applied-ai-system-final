@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import dataclass, field
 from typing import List, Optional
 
 from tabulate import tabulate
@@ -28,6 +29,7 @@ from src.llm import build_backend
 from src.obs import RunLogger, logging_enabled, new_run_id
 from src.recommender import SCORING_MODES, load_songs
 from src.retrieval import DEFAULT_NOTES_DIR, NoteRetriever, load_notes
+from src.why_not import WhyNot, explain, find_song
 
 BAR_WIDTH = 78
 
@@ -43,7 +45,35 @@ def _confidence_bar(value: float, width: int = 20) -> str:
     return "#" * filled + "." * (width - filled)
 
 
-def render(result: PlaylistResult, verbose: bool = False) -> str:
+@dataclass
+class WhyNotOutcome:
+    """What `--why-not` found: an explanation, several candidates, or neither (not found)."""
+
+    query: str
+    explained: Optional[WhyNot] = None
+    candidates: List[str] = field(default_factory=list)
+
+
+def _render_why_not(outcome: WhyNotOutcome) -> List[str]:
+    lines = [_rule("WHY NOT")]
+    found = outcome.explained
+    if found is None and outcome.candidates:
+        lines.append(f'  "{outcome.query}" matches several songs; be more specific:')
+        lines.extend(f"       - {title}" for title in outcome.candidates)
+    elif found is None:
+        lines.append(f'  "{outcome.query}" is not in the catalog.')
+    elif found.position is not None:
+        lines.append(f"  {found.song['title']} is on the playlist at position {found.position}.")
+    else:
+        lines.append(f"  {found.song['title']} by {found.song['artist']} ({found.score:.2f})")
+        for reason in found.reasons:
+            lines.append(f"       - {reason}")
+        lines.append(f"  not on the playlist: {found.detail}")
+    lines.append("")
+    return lines
+
+
+def render(result: PlaylistResult, verbose: bool = False, why_not: Optional[WhyNotOutcome] = None) -> str:
     """Formats one run as the text a person reads."""
     lines: List[str] = []
     lines.append("")
@@ -127,6 +157,9 @@ def render(result: PlaylistResult, verbose: bool = False) -> str:
             if reason.strip():
                 lines.append(f"       - {reason.strip()}")
     lines.append("")
+
+    if why_not is not None:
+        lines.extend(_render_why_not(why_not))
 
     # The agent's work
     lines.append(_rule("AGENT LOOP"))
@@ -260,6 +293,12 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="let Claude drive the tools itself instead of the Python loop (needs an API key)",
     )
+    parser.add_argument(
+        "--why-not",
+        metavar="TITLE",
+        default=None,
+        help="explain why a named catalog song is or is not on the playlist",
+    )
     parser.add_argument("--verbose", action="store_true", help="trace every event to stderr")
     parser.add_argument("--json", action="store_true", help="print the run as JSON")
     parser.add_argument("--no-log", action="store_true", help="do not write a run log file")
@@ -307,11 +346,19 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.json:
         print(json.dumps(result_to_dict(result), indent=2, default=str))
     else:
-        print(render(result, verbose=args.verbose))
+        outcome = None if args.why_not is None or result.refused else _why_not_outcome(args.why_not, result, songs)
+        print(render(result, verbose=args.verbose, why_not=outcome))
 
     if result.refused:
         return 2
     return 0 if result.ok else 1
+
+
+def _why_not_outcome(query: str, result: PlaylistResult, songs: List[dict]) -> WhyNotOutcome:
+    song, candidates = find_song(query, songs)
+    if song is None:
+        return WhyNotOutcome(query=query, candidates=candidates)
+    return WhyNotOutcome(query=query, explained=explain(result, song, songs))
 
 
 def _run_tool_loop(args, songs, retriever, logger, detail) -> int:

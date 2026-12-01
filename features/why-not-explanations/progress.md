@@ -13,13 +13,13 @@
 - Notes: 304 passed (17 new in tests/test_why_not.py).
 
 ## Task 3 — `--why-not` CLI flag and WHY NOT section
-- Status: in progress
+- Status: completed
 - Started: 2026-12-01 14:08:56
-- Completed: —
-- Notes: —
+- Completed: 2026-12-01 14:10:10
+- Notes: 312 passed (8 new in tests/test_system.py). Live offline run verified.
 
 ## Task 4 — Regression test run
-- Status: not started
-- Started: —
+- Status: in progress
+- Started: 2026-12-01 14:10:10
 - Completed: —
 - Notes: —

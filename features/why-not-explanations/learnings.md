@@ -13,3 +13,6 @@
   clean `lower_score` / `energy_window` song. `detail` ends with a period; app.py should print it after
   "not on the playlist: " without adding one. `critic_repair` detail names the exclusion code, or the
   earlier attempt number plus its `repairs` list.
+
+- Task 3: bare `python` is the Windows Store stub even inside bash heredocs; use `.venv/Scripts/python.exe` for patch scripts too. In a heredoc-written test, `"\n"` must be escaped once more or it becomes a literal newline.
+- Task 3: `src/app.py` now has `WhyNotOutcome(query, explained, candidates)`; `render(..., why_not=outcome)` prints the WHY NOT section after WHY EACH SONG. Refused runs and `--json`/`--tool-loop` ignore the flag.
