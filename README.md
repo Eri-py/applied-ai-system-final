@@ -176,7 +176,7 @@ python -m src.app "something for the gym"
 ### Optional: the live Claude path
 
 ```bash
-export ANTHROPIC_API_KEY=sk-ant-...      # Windows: $env:ANTHROPIC_API_KEY="sk-ant-..."
+cp .env.example .env                     # then put your key in .env (git-ignored)
 python -m src.app "something for a long drive"            # Claude plans the profile
 python -m src.app "something for a long drive" --tool-loop  # Claude drives the tools
 ```
