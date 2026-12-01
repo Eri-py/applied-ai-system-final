@@ -25,6 +25,15 @@ class WhyNot:
     detail: str = ""
 
 
+@dataclass
+class WhyNotOutcome:
+    """What a why-not lookup found: an explanation, several candidates, or neither (not found)."""
+
+    query: str
+    explained: Optional[WhyNot] = None
+    candidates: List[str] = field(default_factory=list)
+
+
 def find_song(query: str, songs: List[Dict]) -> Tuple[Optional[Dict], List[str]]:
     """Returns (song, []) on a unique match, (None, sorted titles) when ambiguous."""
     needle = query.strip().lower()
@@ -115,3 +124,11 @@ def explain(result: PlaylistResult, song: Dict, songs: List[Dict]) -> WhyNot:
             "which it needed to place."
         )
     return out
+
+
+def why_not_outcome(query: str, result: PlaylistResult, songs: List[Dict]) -> WhyNotOutcome:
+    """Finds the named song, then explains it when exactly one catalog song matches."""
+    song, candidates = find_song(query, songs)
+    if song is None:
+        return WhyNotOutcome(query=query, candidates=candidates)
+    return WhyNotOutcome(query=query, explained=explain(result, song, songs))

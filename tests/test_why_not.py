@@ -4,7 +4,7 @@ import pytest
 
 from src.agent import ENERGY_WINDOW, PlaylistResult
 from src.recommender import load_songs, recommend_songs, score_song
-from src.why_not import WhyNot, explain, find_song
+from src.why_not import WhyNot, WhyNotOutcome, explain, find_song, why_not_outcome
 
 PROFILE = {"genre": "lofi", "mood": "chill", "energy": 0.4}
 
@@ -176,3 +176,24 @@ def test_explain_is_deterministic(songs):
     song = by_title(songs, "Focus Flow")
     first, second = explain(result, song, songs), explain(result, song, songs)
     assert isinstance(first, WhyNot) and first == second
+
+
+# --- why_not_outcome --------------------------------------------------------------------
+
+
+def test_outcome_explains_unique_title(songs):
+    result = make_result(songs)
+    outcome = why_not_outcome("Focus Flow", result, songs)
+    assert outcome.query == "Focus Flow" and outcome.candidates == []
+    assert outcome.explained == explain(result, by_title(songs, "Focus Flow"), songs)
+
+
+def test_outcome_lists_sorted_candidates_when_ambiguous(songs):
+    outcome = why_not_outcome("night", make_result(songs), songs)
+    assert outcome.explained is None
+    assert len(outcome.candidates) > 1 and outcome.candidates == sorted(outcome.candidates)
+
+
+def test_outcome_is_empty_for_unknown_title(songs):
+    outcome = why_not_outcome("zzz no such song", make_result(songs), songs)
+    assert outcome == WhyNotOutcome(query="zzz no such song")

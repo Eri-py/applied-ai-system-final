@@ -19,7 +19,6 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from dataclasses import dataclass, field
 from typing import List, Optional
 
 from tabulate import tabulate
@@ -29,7 +28,7 @@ from src.llm import build_backend
 from src.obs import RunLogger, logging_enabled, new_run_id
 from src.recommender import SCORING_MODES, load_songs
 from src.retrieval import DEFAULT_NOTES_DIR, NoteRetriever, load_notes
-from src.why_not import WhyNot, explain, find_song
+from src.why_not import WhyNotOutcome, why_not_outcome
 
 BAR_WIDTH = 78
 
@@ -43,15 +42,6 @@ def _rule(title: str = "") -> str:
 def _confidence_bar(value: float, width: int = 20) -> str:
     filled = int(round(value * width))
     return "#" * filled + "." * (width - filled)
-
-
-@dataclass
-class WhyNotOutcome:
-    """What `--why-not` found: an explanation, several candidates, or neither (not found)."""
-
-    query: str
-    explained: Optional[WhyNot] = None
-    candidates: List[str] = field(default_factory=list)
 
 
 def _render_why_not(outcome: WhyNotOutcome) -> List[str]:
@@ -346,19 +336,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.json:
         print(json.dumps(result_to_dict(result), indent=2, default=str))
     else:
-        outcome = None if args.why_not is None or result.refused else _why_not_outcome(args.why_not, result, songs)
+        outcome = None if args.why_not is None or result.refused else why_not_outcome(args.why_not, result, songs)
         print(render(result, verbose=args.verbose, why_not=outcome))
 
     if result.refused:
         return 2
     return 0 if result.ok else 1
-
-
-def _why_not_outcome(query: str, result: PlaylistResult, songs: List[dict]) -> WhyNotOutcome:
-    song, candidates = find_song(query, songs)
-    if song is None:
-        return WhyNotOutcome(query=query, candidates=candidates)
-    return WhyNotOutcome(query=query, explained=explain(result, song, songs))
 
 
 def _run_tool_loop(args, songs, retriever, logger, detail) -> int:
