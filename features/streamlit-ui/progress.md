@@ -19,7 +19,7 @@
 - Notes: 331 passed (7 new). Why-not query is pinned to its run in session_state.
 
 ## Task 4 — Regression test run
-- Status: in progress
+- Status: completed
 - Started: 2026-12-01 15:15:39
-- Completed: —
-- Notes: —
+- Completed: 2026-12-01 15:15:58
+- Notes: Targeted 72 passed; full suite 331 passed, no skips. No files changed, so no commit.
