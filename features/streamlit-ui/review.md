@@ -101,7 +101,7 @@ That is expected, because the plan ran on the spec branch. Nothing is out of sco
 - **Fix:** In the autouse `offline_env` fixture, patch `dotenv.load_dotenv` to a no-op, as
   `test_offline_toggle_forces_offline` already does. Alternatively, `delenv` the key in the
   fixture and restore it on teardown.
-- **Decision:** — _(pending)_
+- **Decision:** Accepted — addressed in "Address S1: keep .env out of the test session"
 
 #### S2 — The model-fallback notice is untested
 

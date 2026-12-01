@@ -1,6 +1,7 @@
 """Tests for streamlit_app.py via Streamlit's AppTest, always offline and without run logs."""
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -19,6 +20,14 @@ REQUEST = "something gentle for a rainy sunday morning"
 def offline_env(monkeypatch):
     monkeypatch.setenv("VIBEFINDER_OFFLINE", "1")
     monkeypatch.setenv("VIBEFINDER_NO_LOG", "1")
+    # load_dotenv would write .env's real key into os.environ, past monkeypatch's reach
+    monkeypatch.setattr("dotenv.load_dotenv", lambda *a, **k: False)
+
+
+def test_app_run_does_not_leak_api_key_into_environ(monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    AppTest.from_file(APP, default_timeout=30).run()
+    assert "ANTHROPIC_API_KEY" not in os.environ
 
 
 def _run(request: str, songs=None) -> AppTest:

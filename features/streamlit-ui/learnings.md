@@ -15,3 +15,5 @@
 - Heredoc-written Python scripts via the Bash tool turned `\n` into a real newline; use the Edit tool for source containing backslash escapes.
 
 - Streamlit does not lock widgets mid-run: a click during a run queues another. Use an on_click flag, run the agent in the following pass, clear the flag in finally, then st.rerun(). Catch exceptions and rerun too, or the last-rendered disabled widgets stay locked on screen.
+
+- `load_dotenv()` in `streamlit_app.py` runs on every AppTest run and adds any variable not already set, so a local `.env` key leaks into `os.environ` for later test modules. The autouse `offline_env` fixture now patches `dotenv.load_dotenv` to a no-op, and a regression test asserts `ANTHROPIC_API_KEY` stays absent. The earlier claim that a local key never reaches the test suite was wrong.
