@@ -135,6 +135,14 @@ def test_diversity_falls_back_to_genre_rule(songs):
     assert "genre" in out.detail and "lofi" in out.detail
 
 
+def test_unrepresented_artist_and_genre_is_not_diversity(songs):
+    song = by_title(songs, "Midnight Coding")
+    others = [s for s in songs if s["genre"] != song["genre"] and s["artist"] != song["artist"]]
+    result = make_result(songs, picks=[(s, 1.0, "") for s in others[:3]])
+    out = explain(result, song, songs)
+    assert out.cause == "lower_score"
+
+
 def test_lower_score_states_needed_score(songs):
     result = make_result(songs, k=3, diversify=False)
     song = by_title(songs, "Iron Lungs")

@@ -96,7 +96,8 @@ def explain(result: PlaylistResult, song: Dict, songs: List[Dict]) -> WhyNot:
         artist_on = any(p["artist"].lower() == song["artist"].lower() for p, _, _ in result.picks)
         genre_on = any(p["genre"].lower() == song["genre"].lower() for p, _, _ in result.picks)
         in_top = any(int(s["id"]) == song_id for s, _, _ in top)
-        if in_top or (score > needed and (artist_on or genre_on)):
+        # Only blame diversity when the named artist or genre is really on the playlist.
+        if (artist_on or genre_on) and (in_top or score > needed):
             rule, name = ("artist", song["artist"]) if artist_on else ("genre", song["genre"])
             out.cause = "diversity"
             out.detail = (

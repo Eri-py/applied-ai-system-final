@@ -95,7 +95,7 @@ ignored silently with `--json`, `--tool-loop` and on a refused request.
   represented" when it was not.
 - **Fix:** Check `any(p["genre"].lower() == song["genre"].lower() ...)` for the genre rule. If
   neither the artist nor the genre is represented, fall through to `lower_score`.
-- **Decision:** — _(pending)_
+- **Decision:** Accepted — addressed in "Address S1: genre fallback names an unrepresented genre"
 
 #### S2 — No test covers the diversity/lower_score boundary with diversify on
 
