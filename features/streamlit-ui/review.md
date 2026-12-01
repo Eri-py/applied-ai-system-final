@@ -83,7 +83,7 @@ That is expected, because the plan ran on the spec branch. Nothing is out of sco
   ideally disable the request box and sidebar widgets the same way. In the `if clicked` branch,
   clear the flag in a `finally` and call `st.rerun()`. Add an `AppTest` test that stubs
   `run_agent` or `VibeAgent.run` and asserts the flag is `True` while it executes.
-- **Decision:** — _(pending)_
+- **Decision:** Accepted — addressed in "Address B1: lock the run button while a run is in progress"
 
 ## Suggestions
 

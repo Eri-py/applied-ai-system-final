@@ -124,26 +124,48 @@ def render_result(result, why_not_query: str = "") -> None:
 st.title("VibeFinder")
 st.write("Describe what you want to hear. Every song comes with its reasons.")
 
+def start_run() -> None:
+    st.session_state["running"] = True
+
+
+# Streamlit doesn't lock widgets mid-run; the click callback raises this flag before the rerun.
+locked = st.session_state.get("running", False)
+
 with st.sidebar:
     st.header("Settings")
-    k_choice = st.selectbox("Songs", ["Auto", *range(1, 11)])
-    mode_choice = st.selectbox("Scoring mode", ["Auto", *sorted(SCORING_MODES)])
-    offline = st.toggle("Offline only")
-    why_not_text = st.text_input("Why not…?", placeholder="A song title (optional)")
+    k_choice = st.selectbox("Songs", ["Auto", *range(1, 11)], disabled=locked)
+    mode_choice = st.selectbox("Scoring mode", ["Auto", *sorted(SCORING_MODES)], disabled=locked)
+    offline = st.toggle("Offline only", disabled=locked)
+    why_not_text = st.text_input("Why not…?", placeholder="A song title (optional)", disabled=locked)
 
-request = st.text_input("Your request", placeholder="e.g. something gentle for a rainy sunday morning")
-clicked = st.button("Find songs", type="primary", disabled=not request.strip())
+request = st.text_input(
+    "Your request", placeholder="e.g. something gentle for a rainy sunday morning", disabled=locked
+)
+st.button(
+    "Find songs", type="primary", disabled=locked or not request.strip(), on_click=start_run
+)
 
-if clicked:
-    with st.spinner("Planning, retrieving notes and checking the playlist…"):
-        st.session_state["result"] = run_agent(
-            request,
-            None if k_choice == "Auto" else k_choice,
-            None if mode_choice == "Auto" else mode_choice,
-            offline,
-        )
-        # Pinned to the run so the expander matches the result after later sidebar edits.
-        st.session_state["why_not_query"] = why_not_text.strip()
+if locked:
+    # Runs in the rerun after the click, so the disabled widgets above are already on screen.
+    st.session_state.pop("run_error", None)
+    try:
+        with st.spinner("Planning, retrieving notes and checking the playlist…"):
+            st.session_state["result"] = run_agent(
+                request,
+                None if k_choice == "Auto" else k_choice,
+                None if mode_choice == "Auto" else mode_choice,
+                offline,
+            )
+            # Pinned to the run so the expander matches the result after later sidebar edits.
+            st.session_state["why_not_query"] = why_not_text.strip()
+    except Exception as error:  # noqa: BLE001 - shown to the user after the unlock rerun
+        st.session_state["run_error"] = f"The run failed: {error}"
+    finally:
+        st.session_state["running"] = False
+    st.rerun()
+
+if "run_error" in st.session_state:
+    st.error(st.session_state["run_error"])
 
 if "result" in st.session_state:
     render_result(st.session_state["result"], st.session_state.get("why_not_query", ""))

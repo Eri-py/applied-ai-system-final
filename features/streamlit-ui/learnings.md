@@ -13,3 +13,5 @@
 - Offline-toggle test: `monkeypatch.setattr("dotenv.load_dotenv", ...)` works because the app calls `load_dotenv()` at import via `from dotenv import load_dotenv` on each AppTest run.
 - AppTest: `at.expander[i].markdown` lists the markdown inside an expander; `.label` is the title.
 - Heredoc-written Python scripts via the Bash tool turned `\n` into a real newline; use the Edit tool for source containing backslash escapes.
+
+- Streamlit does not lock widgets mid-run: a click during a run queues another. Use an on_click flag, run the agent in the following pass, clear the flag in finally, then st.rerun(). Catch exceptions and rerun too, or the last-rendered disabled widgets stay locked on screen.

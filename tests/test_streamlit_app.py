@@ -151,3 +151,33 @@ def test_offline_toggle_forces_offline(monkeypatch):
     at.button[0].click().run()
     assert not at.exception
     assert at.caption[0].value.startswith("Planner: offline (deterministic planner; forced)")
+
+
+def test_run_flag_is_set_while_the_agent_runs_and_cleared_after(monkeypatch):
+    import streamlit as st
+
+    seen = {}
+
+    def stub(self, request, overrides=None):
+        seen["running"] = st.session_state["running"]
+        seen["calls"] = seen.get("calls", 0) + 1
+        return real(self, request, overrides=overrides)
+
+    real = agent_module.VibeAgent.run
+    monkeypatch.setattr(agent_module.VibeAgent, "run", stub)
+    at = _run(REQUEST)
+    assert seen == {"running": True, "calls": 1}
+    assert at.session_state["running"] is False
+    assert not at.button[0].disabled
+    assert at.subheader[0].value.startswith("Playlist")
+
+
+def test_failing_run_unlocks_the_ui_and_reports_the_error(monkeypatch):
+    def boom(self, request, overrides=None):
+        raise RuntimeError("backend down")
+
+    monkeypatch.setattr(agent_module.VibeAgent, "run", boom)
+    at = _run(REQUEST)
+    assert at.session_state["running"] is False
+    assert not at.button[0].disabled and not at.text_input[0].disabled
+    assert "backend down" in at.error[0].value
