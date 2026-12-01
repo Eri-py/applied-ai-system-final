@@ -117,7 +117,7 @@ ignored silently with `--json`, `--tool-loop` and on a refused request.
   and it implies the pick needed the score rather than this song.
 - **Fix:** Reword, for example: "its score 0.02 is below 1.28, the lowest score on the playlist,
   which it needed to place."
-- **Decision:** — _(pending)_
+- **Decision:** Accepted — addressed in "Address N1: clearer lower_score wording"
 
 #### N2 — `--why-not` orchestration lives in `app.py`
 

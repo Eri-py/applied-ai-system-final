@@ -111,6 +111,7 @@ def explain(result: PlaylistResult, song: Dict, songs: List[Dict]) -> WhyNot:
         out.detail = "no song qualified for the playlist."
     else:
         out.detail = (
-            f"its score {score:.2f} is below the {needed:.2f} the lowest-scoring pick needed."
+            f"its score {score:.2f} is below {needed:.2f}, the lowest score on the playlist, "
+            "which it needed to place."
         )
     return out
