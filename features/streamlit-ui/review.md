@@ -129,7 +129,7 @@ That is expected, because the plan ran on the spec branch. Nothing is out of sco
 - **Issue:** The CLI skips these sections when `result.confidence` or `result.summary` is falsy.
   The UI shows an expander that opens to nothing.
 - **Fix:** Wrap each expander in `if result.confidence:` and `if result.summary:`.
-- **Decision:** — _(pending)_
+- **Decision:** Accepted — addressed in "Address N2: skip empty Summary and Confidence sections"
 
 #### N3 — The parity test uses `rows.index(row)` instead of `enumerate`
 

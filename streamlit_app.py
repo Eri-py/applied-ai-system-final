@@ -77,15 +77,16 @@ def render_details(result, why_not_query: str) -> None:
             for action in attempt.get("repairs", []) or []:
                 st.markdown(f"- repair: {action}")
 
-    with st.expander("Confidence breakdown", expanded=False):
-        report = result.confidence
-        if report:
+    report = result.confidence
+    if report:
+        with st.expander("Confidence breakdown", expanded=False):
             st.markdown("\n".join(f"- {key}: {report.components[key]:.2f}" for key in sorted(report.components)))
             for note in report.notes:
                 st.write(f"note: {note}")
 
-    with st.expander("Summary", expanded=False):
-        st.write(result.summary)
+    if result.summary:
+        with st.expander("Summary", expanded=False):
+            st.write(result.summary)
 
 
 def render_result(result, why_not_query: str = "") -> None:

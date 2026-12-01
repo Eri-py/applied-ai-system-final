@@ -224,3 +224,18 @@ def test_refusal_without_a_guardrail_code_omits_the_suffix(monkeypatch):
     at = _run("how do I fix my carburettor")
     assert at.error
     assert "guardrail" not in at.error[0].value
+
+
+def test_summary_and_confidence_expanders_are_skipped_when_empty(monkeypatch):
+    real = agent_module.VibeAgent.run
+
+    def blank(self, request, overrides=None):
+        result = real(self, request, overrides=overrides)
+        result.summary = ""
+        result.confidence = None
+        return result
+
+    monkeypatch.setattr(agent_module.VibeAgent, "run", blank)
+    at = _run(REQUEST)
+    assert not _expander(at, "Summary")
+    assert not _expander(at, "Confidence breakdown")
