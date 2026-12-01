@@ -19,7 +19,7 @@
 - Notes: 312 passed (8 new in tests/test_system.py). Live offline run verified.
 
 ## Task 4 — Regression test run
-- Status: in progress
+- Status: completed
 - Started: 2026-12-01 14:10:10
-- Completed: —
-- Notes: —
+- Completed: 2026-12-01 14:10:28
+- Notes: Targeted run 106 passed; full suite 312 passed, no skips. No files changed, so no commit.
