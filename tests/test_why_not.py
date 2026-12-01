@@ -143,6 +143,19 @@ def test_unrepresented_artist_and_genre_is_not_diversity(songs):
     assert out.cause == "lower_score"
 
 
+def test_diversified_song_outside_raw_top_k_but_above_lowest_pick_is_diversity(songs):
+    song = by_title(songs, "Night Drive Loop")  # Neon Echo, 0.45
+    titles = ["Sunrise City", "Gym Hero", "Iron Lungs"]  # Neon Echo already picked at 0.24
+    result = make_result(songs, k=3, diversify=True, picks=[(by_title(songs, t), 1.0, "") for t in titles])
+    top = recommend_songs(PROFILE, songs, k=3, diversify=False)
+    needed = min(score_song(PROFILE, p)[0] for p, _, _ in result.picks)
+    assert song["id"] not in [s["id"] for s, _, _ in top]  # not the in-top-k path
+    assert score_song(PROFILE, song)[0] > needed
+    out = explain(result, song, songs)
+    assert out.cause == "diversity"
+    assert "artist" in out.detail and "Neon Echo" in out.detail
+
+
 def test_lower_score_states_needed_score(songs):
     result = make_result(songs, k=3, diversify=False)
     song = by_title(songs, "Iron Lungs")

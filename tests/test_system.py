@@ -290,6 +290,14 @@ def test_why_not_explains_a_song_left_off(offline_env, capsys):
     assert "not on the playlist: " in section
 
 
+def test_why_not_blames_diversity_not_score_for_a_displaced_song(offline_env, capsys):
+    main(["relaxed ambient", "--why-not", "Library Rain"])
+    section = _why_not_section(capsys.readouterr().out)
+    cause = next(line for line in section.splitlines() if "not on the playlist" in line)
+    assert "diversity rule (genre)" in cause and "lofi" in cause
+    assert "below" not in cause
+
+
 def test_why_not_reports_the_position_of_a_picked_song(offline_env, capsys):
     main([LOFI, "--json"])
     title = json.loads(capsys.readouterr().out)["playlist"][0]["title"]

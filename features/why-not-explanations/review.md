@@ -106,7 +106,7 @@ ignored silently with `--json`, `--tool-loop` and on a refused request.
 - **Fix:** Add a regression test. Either hand-build a diversified result where a same-genre song
   scores above the lowest pick and assert `cause == "diversity"`, or add an end-to-end test for
   `"relaxed ambient" --why-not "Library Rain"` that asserts the cause line does not say "below".
-- **Decision:** — _(pending)_
+- **Decision:** Accepted — addressed in "Address S2: regression test for the diversity/lower_score boundary"
 
 ## Nitpicks
 
