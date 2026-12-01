@@ -413,4 +413,8 @@ def _run_tool_loop(args, songs, retriever, logger, detail) -> int:
 
 
 if __name__ == "__main__":
+    from dotenv import load_dotenv
+
+    # Loaded only for real CLI runs, so tests calling main() never pick up a local key.
+    load_dotenv()
     raise SystemExit(main())

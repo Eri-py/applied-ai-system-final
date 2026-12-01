@@ -1,3 +1,4 @@
 pytest
 tabulate
 anthropic>=2.0
+python-dotenv>=1.0
