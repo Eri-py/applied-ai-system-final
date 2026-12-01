@@ -173,6 +173,10 @@ python -m pytest -q                # expect: 285 passed
 python -m src.app "something for the gym"
 ```
 
+```bash
+streamlit run streamlit_app.py     # opens the web UI in your browser
+```
+
 ### Optional: the live Claude path
 
 ```bash
