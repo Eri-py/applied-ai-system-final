@@ -13,13 +13,13 @@
 - Notes: 324 passed (6 new). Streamlit 1.67.0; headless start returned 200.
 
 ## Task 3 — Collapsed sections, including why-not
-- Status: in progress
+- Status: completed
 - Started: 2026-12-01 15:13:58
-- Completed: —
-- Notes: —
+- Completed: 2026-12-01 15:15:39
+- Notes: 331 passed (7 new). Why-not query is pinned to its run in session_state.
 
 ## Task 4 — Regression test run
-- Status: not started
-- Started: —
+- Status: in progress
+- Started: 2026-12-01 15:15:39
 - Completed: —
 - Notes: —

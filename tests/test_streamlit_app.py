@@ -84,3 +84,70 @@ def test_unresolved_failure_shows_a_warning(monkeypatch):
     at = _run(REQUEST)
     assert "doesn't fully meet your request" in at.warning[0].value
     assert "[stub_code] stub detail" in at.warning[0].value
+
+
+def _run_why_not(query: str) -> AppTest:
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    at.text_input[0].set_value(REQUEST)
+    at.text_input[1].set_value(query).run()
+    at.button[0].click().run()
+    assert not at.exception
+    return at
+
+
+def _expander(at: AppTest, prefix: str):
+    return [e for e in at.expander if e.label.startswith(prefix)]
+
+
+def test_detail_expanders_exist_without_why_not():
+    at = _run(REQUEST)
+    labels = [e.label for e in at.expander]
+    for name in ["Retrieved notes", "Derived profile", "Agent loop", "Confidence breakdown", "Summary"]:
+        assert name in labels
+    assert not _expander(at, "Why not")
+
+
+def test_why_not_for_a_song_off_the_playlist():
+    at = _run_why_not("gym")
+    (box,) = _expander(at, "Why not")
+    assert "Not on the playlist" in "\n".join(m.value for m in box.markdown)
+
+
+def test_why_not_lists_ambiguous_candidates():
+    at = _run_why_not("night")
+    (box,) = _expander(at, "Why not")
+    text = "\n".join(m.value for m in box.markdown)
+    assert "Midnight Coding" in text and "Night Drive Loop" in text
+
+
+def test_why_not_unknown_title_is_not_in_catalog():
+    at = _run_why_not("zzzz nonexistent")
+    (box,) = _expander(at, "Why not")
+    assert "not in the catalog" in "\n".join(m.value for m in box.markdown)
+
+
+def test_why_not_query_stays_with_its_run():
+    at = _run_why_not("gym")
+    at.text_input[1].set_value("night").run()
+    assert _expander(at, "Why not")[0].label == 'Why not "gym"?'
+
+
+def test_mode_shows_in_derived_profile():
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    at.selectbox[1].select("energy_focused")
+    at.text_input[0].set_value(REQUEST).run()
+    at.button[0].click().run()
+    (box,) = _expander(at, "Derived profile")
+    assert "energy_focused" in "\n".join(m.value for m in box.markdown)
+
+
+def test_offline_toggle_forces_offline(monkeypatch):
+    monkeypatch.delenv("VIBEFINDER_OFFLINE")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr("dotenv.load_dotenv", lambda *a, **k: False)
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    at.toggle[0].set_value(True)
+    at.text_input[0].set_value(REQUEST).run()
+    at.button[0].click().run()
+    assert not at.exception
+    assert at.caption[0].value.startswith("Planner: offline (deterministic planner; forced)")

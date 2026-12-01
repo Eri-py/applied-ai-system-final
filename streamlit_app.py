@@ -10,6 +10,7 @@ from src.llm import build_backend
 from src.obs import RunLogger, logging_enabled, new_run_id
 from src.recommender import SCORING_MODES, load_songs
 from src.retrieval import DEFAULT_NOTES_DIR, NoteRetriever, load_notes
+from src.why_not import why_not_outcome
 
 EXAMPLES = ["music for the gym", "half an hour of lo-fi to wind down", "something for a long drive"]
 
@@ -29,7 +30,65 @@ def run_agent(request: str, k, mode, offline: bool):
     return agent.run(request, overrides={"k": k, "mode": mode})
 
 
-def render_result(result) -> None:
+def render_why_not(outcome) -> None:
+    found = outcome.explained
+    if found is None and outcome.candidates:
+        st.write(f'"{outcome.query}" matches several songs; be more specific:')
+        st.markdown("\n".join(f"- {title}" for title in outcome.candidates))
+    elif found is None:
+        st.write(f'"{outcome.query}" is not in the catalog.')
+    elif found.position is not None:
+        st.write(f"{found.song['title']} is on the playlist at position {found.position}.")
+    else:
+        st.write(f"**{found.song['title']}** by {found.song['artist']} ({found.score:.2f})")
+        st.markdown("\n".join(f"- {reason}" for reason in found.reasons))
+        st.write(f"Not on the playlist: {found.detail}")
+
+
+def render_details(result, why_not_query: str) -> None:
+    if why_not_query:
+        outcome = why_not_outcome(why_not_query, result, load_songs())
+        with st.expander(f'Why not "{why_not_query}"?', expanded=False):
+            render_why_not(outcome)
+
+    with st.expander("Retrieved notes", expanded=False):
+        if result.hits:
+            st.markdown("\n".join(f"- {h.score:.2f} · {h.title} [{h.id}]" for h in result.hits))
+        else:
+            st.write("none")
+
+    with st.expander("Derived profile", expanded=False):
+        shown = {k: v for k, v in result.profile.items() if not k.startswith("_")}
+        st.markdown("\n".join(f"- {key}: {shown[key]}" for key in sorted(shown)))
+        if result.rationale:
+            st.write(f"why: {result.rationale}")
+        for note in result.clamp_notes:
+            st.write(f"[clamped] {note}")
+
+    with st.expander("Agent loop", expanded=False):
+        for attempt in result.attempts:
+            status = "PASS" if attempt["ok"] else "FAIL"
+            st.markdown(
+                f"**Attempt {attempt['iteration']}**: k={attempt['k']} order={attempt['order']} "
+                f"diversify={attempt['diversify']} → {status}"
+            )
+            for code in attempt.get("failures", []):
+                st.markdown(f"- failed: {code}")
+            for action in attempt.get("repairs", []) or []:
+                st.markdown(f"- repair: {action}")
+
+    with st.expander("Confidence breakdown", expanded=False):
+        report = result.confidence
+        if report:
+            st.markdown("\n".join(f"- {key}: {report.components[key]:.2f}" for key in sorted(report.components)))
+            for note in report.notes:
+                st.write(f"note: {note}")
+
+    with st.expander("Summary", expanded=False):
+        st.write(result.summary)
+
+
+def render_result(result, why_not_query: str = "") -> None:
     if result.refused:
         code = result.guardrail.code if result.guardrail else ""
         st.error(f"{result.refusal} (guardrail: {code})")
@@ -59,6 +118,7 @@ def render_result(result) -> None:
         for reason in reasons.split(";"):
             if reason.strip():
                 st.markdown(f"- {reason.strip()}")
+    render_details(result, why_not_query)
 
 
 st.title("VibeFinder")
@@ -69,7 +129,7 @@ with st.sidebar:
     k_choice = st.selectbox("Songs", ["Auto", *range(1, 11)])
     mode_choice = st.selectbox("Scoring mode", ["Auto", *sorted(SCORING_MODES)])
     offline = st.toggle("Offline only")
-    st.text_input("Why not…?", placeholder="A song title (optional)")
+    why_not_text = st.text_input("Why not…?", placeholder="A song title (optional)")
 
 request = st.text_input("Your request", placeholder="e.g. something gentle for a rainy sunday morning")
 clicked = st.button("Find songs", type="primary", disabled=not request.strip())
@@ -82,9 +142,11 @@ if clicked:
             None if mode_choice == "Auto" else mode_choice,
             offline,
         )
+        # Pinned to the run so the expander matches the result after later sidebar edits.
+        st.session_state["why_not_query"] = why_not_text.strip()
 
 if "result" in st.session_state:
-    render_result(st.session_state["result"])
+    render_result(st.session_state["result"], st.session_state.get("why_not_query", ""))
 else:
     st.subheader("No playlist yet")
     for example in EXAMPLES:
