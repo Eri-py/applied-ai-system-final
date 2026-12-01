@@ -146,6 +146,7 @@ def test_mode_shows_in_derived_profile():
     at.selectbox[1].select("energy_focused")
     at.text_input[0].set_value(REQUEST).run()
     at.button[0].click().run()
+    assert not at.exception
     (box,) = _expander(at, "Derived profile")
     assert "energy_focused" in "\n".join(m.value for m in box.markdown)
 

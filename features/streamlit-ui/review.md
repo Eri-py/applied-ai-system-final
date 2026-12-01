@@ -146,7 +146,7 @@ That is expected, because the plan ran on the spec branch. Nothing is out of sco
 - **Issue:** Unlike the other tests, this one does not assert `not at.exception` after the
   click. A crash would surface only as a confusing unpacking error on `(box,)`.
 - **Fix:** Add `assert not at.exception` after the click.
-- **Decision:** — _(pending)_
+- **Decision:** Accepted — addressed in "Address N4: check for exceptions in the mode test"
 
 ## Tests
 
