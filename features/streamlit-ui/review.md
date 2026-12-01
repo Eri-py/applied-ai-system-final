@@ -111,7 +111,7 @@ That is expected, because the plan ran on the spec branch. Nothing is out of sco
 - **Fix:** Add a test that wraps or monkeypatches `VibeAgent.run` (or `run_agent`) to return a
   result with `degraded=True` and a reason, then asserts that `at.info[0].value` contains both
   the notice and the reason.
-- **Decision:** — _(pending)_
+- **Decision:** Accepted — addressed in "Address S2: test the model-fallback notice"
 
 ## Nitpicks
 

@@ -190,3 +190,23 @@ def test_failing_run_unlocks_the_ui_and_reports_the_error(monkeypatch):
     assert at.session_state["running"] is False
     assert not at.button[0].disabled and not at.text_input[0].disabled
     assert "backend down" in at.error[0].value
+
+
+def test_degraded_run_shows_the_fallback_notice_with_its_reason(monkeypatch):
+    real = agent_module.VibeAgent.run
+
+    def degraded(self, request, overrides=None):
+        result = real(self, request, overrides=overrides)
+        result.degraded = True
+        result.degrade_reason = "stub reason: model timed out"
+        return result
+
+    monkeypatch.setattr(agent_module.VibeAgent, "run", degraded)
+    at = _run(REQUEST)
+    assert "The model call failed, so the offline planner was used." in at.info[0].value
+    assert "stub reason: model timed out" in at.info[0].value
+
+
+def test_normal_run_shows_no_info_notice():
+    at = _run(REQUEST)
+    assert not at.info
