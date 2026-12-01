@@ -91,7 +91,8 @@ def render_details(result, why_not_query: str) -> None:
 def render_result(result, why_not_query: str = "") -> None:
     if result.refused:
         code = result.guardrail.code if result.guardrail else ""
-        st.error(f"{result.refusal} (guardrail: {code})")
+        suffix = f" (guardrail: {code})" if code else ""
+        st.error(f"{result.refusal}{suffix}")
         return
 
     total = sum(int(song["duration_sec"]) for song, _, _ in result.picks)

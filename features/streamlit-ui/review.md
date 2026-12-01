@@ -121,7 +121,7 @@ That is expected, because the plan ran on the spec branch. Nothing is out of sco
 - **Issue:** The CLI omits the guardrail line when `result.guardrail` is missing or has no code
   (`src/app.py:74-75`). The UI always appends `(guardrail: {code})`, even when the code is empty.
 - **Fix:** Append the suffix only when `code` is truthy.
-- **Decision:** — _(pending)_
+- **Decision:** Accepted — addressed in "Address N1: omit an empty guardrail code from the refusal"
 
 #### N2 — Summary and Confidence expanders render empty when there is no data
 

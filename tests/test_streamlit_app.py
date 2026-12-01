@@ -210,3 +210,17 @@ def test_degraded_run_shows_the_fallback_notice_with_its_reason(monkeypatch):
 def test_normal_run_shows_no_info_notice():
     at = _run(REQUEST)
     assert not at.info
+
+
+def test_refusal_without_a_guardrail_code_omits_the_suffix(monkeypatch):
+    real = agent_module.VibeAgent.run
+
+    def codeless(self, request, overrides=None):
+        result = real(self, request, overrides=overrides)
+        result.guardrail.code = ""
+        return result
+
+    monkeypatch.setattr(agent_module.VibeAgent, "run", codeless)
+    at = _run("how do I fix my carburettor")
+    assert at.error
+    assert "guardrail" not in at.error[0].value
