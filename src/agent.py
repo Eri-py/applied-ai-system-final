@@ -170,6 +170,7 @@ class PlaylistResult:
     run_id: str = ""
     log_path: Optional[str] = None
     total_seconds: int = 0
+    exclusions: Dict[int, str] = field(default_factory=dict)
 
     @property
     def refused(self) -> bool:
@@ -703,6 +704,7 @@ class VibeAgent:
         # --- Act / check / repair -------------------------------------------------------
         picks: List[Tuple[Dict, float, str]] = []
         verdict = Verdict()
+        exclusion_causes: Dict[int, str] = {}
         for iteration in range(1, self.max_iterations + 1):
             result.iterations = iteration
             if state.cold_start:
@@ -730,9 +732,13 @@ class VibeAgent:
                 result.attempts.append(attempt)
                 break
 
+            before = set(state.excluded)
             actions = repair(
                 verdict.failures, state, picks, can_improve=self.tools.has_positive_alternative
             )
+            causes = {f.song_id: f.code for f in verdict.failures if f.song_id is not None}
+            for song_id in set(state.excluded) - before:
+                exclusion_causes[song_id] = causes.get(song_id, "")
             attempt["repairs"] = actions
             result.attempts.append(attempt)
             logger.event(
@@ -753,6 +759,8 @@ class VibeAgent:
         result.verdict = verdict
         result.ok = verdict.ok and bool(picks)
         result.cold_start = state.cold_start
+        # A size_short repair can restore a song, so keep only ids still excluded.
+        result.exclusions = {i: c for i, c in exclusion_causes.items() if i in state.excluded}
 
         runner_up = self.tools.next_candidate_score(
             state.profile, [int(song["id"]) for song, _, _ in picks]

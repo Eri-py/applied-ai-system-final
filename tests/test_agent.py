@@ -4,9 +4,11 @@ import pytest
 
 from src.agent import (
     ENERGY_WINDOW,
+    Failure,
     State,
     ToolBox,
     VibeAgent,
+    Verdict,
     _has_scoring_signal,
     apply_order,
     check_playlist,
@@ -468,3 +470,26 @@ def test_run_logs_the_whole_decision_trail(agent, logger):
     agent.run("music for the gym")
     kinds = {event["kind"] for event in logger.events}
     assert {"request_received", "guardrail", "retrieved", "planned", "attempt", "confidence", "final"} <= kinds
+
+
+# --- exclusions exposed on the result ---------------------------------------------------
+
+
+def test_run_reports_the_exclusions_the_critic_caused(agent, monkeypatch):
+    real_check = check_playlist
+    flagged = []
+
+    def flag_first_pick_once(picks, profile, state):
+        if not flagged and picks:
+            flagged.append(int(picks[0][0]["id"]))
+            return Verdict([Failure("energy_outlier", "too loud", song_id=flagged[0])])
+        return real_check(picks, profile, state)
+
+    monkeypatch.setattr("src.agent.check_playlist", flag_first_pick_once)
+    result = agent.run("music for the gym")
+    assert result.exclusions == {flagged[0]: "energy_outlier"}
+    assert flagged[0] not in [int(song["id"]) for song, _, _ in result.picks]
+
+
+def test_run_needing_no_repair_has_no_exclusions(agent):
+    assert agent.run("music for the gym").exclusions == {}
